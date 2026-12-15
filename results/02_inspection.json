@@ -1,0 +1,123 @@
+{
+  "rows": 3276,
+  "columns": 10,
+  "dtypes": {
+    "ph": "float64",
+    "Hardness": "float64",
+    "Solids": "float64",
+    "Chloramines": "float64",
+    "Sulfate": "float64",
+    "Conductivity": "float64",
+    "Organic_carbon": "float64",
+    "Trihalomethanes": "float64",
+    "Turbidity": "float64",
+    "Potability": "int64"
+  },
+  "missing_per_column": {
+    "ph": 491,
+    "Hardness": 0,
+    "Solids": 0,
+    "Chloramines": 0,
+    "Sulfate": 781,
+    "Conductivity": 0,
+    "Organic_carbon": 0,
+    "Trihalomethanes": 162,
+    "Turbidity": 0,
+    "Potability": 0
+  },
+  "missing_total": 1434,
+  "rows_with_missing": 1265,
+  "duplicate_rows": 0,
+  "target_counts": {
+    "Non-Potable": 1998,
+    "Potable": 1278
+  },
+  "majority_baseline_accuracy": 0.6099,
+  "statistics": {
+    "ph": {
+      "count": 2785.0,
+      "mean": 7.0808,
+      "median": 7.0368,
+      "std": 1.5943,
+      "min": 0.0,
+      "max": 14.0
+    },
+    "Hardness": {
+      "count": 3276.0,
+      "mean": 196.3695,
+      "median": 196.9676,
+      "std": 32.8798,
+      "min": 47.432,
+      "max": 323.124
+    },
+    "Solids": {
+      "count": 3276.0,
+      "mean": 22014.0925,
+      "median": 20927.8336,
+      "std": 8768.5708,
+      "min": 320.9426,
+      "max": 61227.196
+    },
+    "Chloramines": {
+      "count": 3276.0,
+      "mean": 7.1223,
+      "median": 7.1303,
+      "std": 1.5831,
+      "min": 0.352,
+      "max": 13.127
+    },
+    "Sulfate": {
+      "count": 2495.0,
+      "mean": 333.7758,
+      "median": 333.0735,
+      "std": 41.4168,
+      "min": 129.0,
+      "max": 481.0306
+    },
+    "Conductivity": {
+      "count": 3276.0,
+      "mean": 426.2051,
+      "median": 421.885,
+      "std": 80.8241,
+      "min": 181.4838,
+      "max": 753.3426
+    },
+    "Organic_carbon": {
+      "count": 3276.0,
+      "mean": 14.285,
+      "median": 14.2183,
+      "std": 3.3082,
+      "min": 2.2,
+      "max": 28.3
+    },
+    "Trihalomethanes": {
+      "count": 3114.0,
+      "mean": 66.3963,
+      "median": 66.6225,
+      "std": 16.175,
+      "min": 0.738,
+      "max": 124.0
+    },
+    "Turbidity": {
+      "count": 3276.0,
+      "mean": 3.9668,
+      "median": 3.955,
+      "std": 0.7804,
+      "min": 1.45,
+      "max": 6.739
+    }
+  },
+  "negative_values": {
+    "ph": 0,
+    "Hardness": 0,
+    "Solids": 0,
+    "Chloramines": 0,
+    "Sulfate": 0,
+    "Conductivity": 0,
+    "Organic_carbon": 0,
+    "Trihalomethanes": 0,
+    "Turbidity": 0
+  },
+  "ph_below_2": 8,
+  "ph_above_12": 5
+}

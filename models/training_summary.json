@@ -1,0 +1,160 @@
+{
+  "cv_baseline": {
+    "roc_auc": 0.5,
+    "accuracy": 0.6099,
+    "balanced_accuracy": 0.5,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+  },
+  "best_params": {
+    "colsample_bytree": 1.0,
+    "learning_rate": 0.05,
+    "max_depth": 11,
+    "min_child_weight": 1,
+    "n_estimators": 100,
+    "subsample": 0.8
+  },
+  "cv_best": {
+    "roc_auc": {
+      "mean": 0.6878,
+      "std": 0.0135
+    },
+    "accuracy": {
+      "mean": 0.6565,
+      "std": 0.0067
+    },
+    "balanced_accuracy": {
+      "mean": 0.6348,
+      "std": 0.0095
+    },
+    "precision": {
+      "mean": 0.5632,
+      "std": 0.0126
+    },
+    "recall": {
+      "mean": 0.5361,
+      "std": 0.042
+    },
+    "f1": {
+      "mean": 0.5483,
+      "std": 0.0194
+    }
+  },
+  "cv_train_roc_auc": 1.0,
+  "grid_size": 160,
+  "learning_curve": {
+    "samples": [
+      419,
+      838,
+      1257,
+      1676,
+      2096
+    ],
+    "train_auc": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "cv_auc": [
+      0.6044,
+      0.6338,
+      0.6635,
+      0.6774,
+      0.6744
+    ]
+  },
+  "calibration": {
+    "brier_raw": 0.2192,
+    "brier_calibrated": 0.2129,
+    "mean_raw": 0.4348,
+    "mean_calibrated": 0.39,
+    "actual_share": 0.3901
+  },
+  "uncertain_zone_cv": [
+    {
+      "uncertain zone": "none",
+      "answered": 1.0,
+      "accuracy on answered": 0.6565,
+      "precision when it says potable": 0.5626,
+      "unsafe called potable": 426
+    },
+    {
+      "uncertain zone": "0.45-0.55",
+      "answered": 0.8576,
+      "accuracy on answered": 0.672,
+      "precision when it says potable": 0.5848,
+      "unsafe called potable": 338
+    },
+    {
+      "uncertain zone": "0.40-0.60",
+      "answered": 0.7187,
+      "accuracy on answered": 0.693,
+      "precision when it says potable": 0.6041,
+      "unsafe called potable": 251
+    },
+    {
+      "uncertain zone": "0.35-0.65",
+      "answered": 0.5908,
+      "accuracy on answered": 0.7229,
+      "precision when it says potable": 0.6375,
+      "unsafe called potable": 182
+    }
+  ],
+  "explanation_mean_abs": {
+    "ph": 0.392300009727478,
+    "Sulfate": 0.38269999623298645,
+    "Hardness": 0.23319999873638153,
+    "Chloramines": 0.21629999577999115,
+    "Solids": 0.20730000734329224,
+    "Conductivity": 0.156700000166893,
+    "Turbidity": 0.13670000433921814,
+    "Organic_carbon": 0.13230000436306,
+    "Trihalomethanes": 0.12189999967813492
+  },
+  "decision_threshold": 0.5,
+  "uncertain_band": [
+    0.4,
+    0.6
+  ],
+  "training_feature_ranges": {
+    "ph": [
+      0.2274990502021987,
+      13.54124023656798
+    ],
+    "Hardness": [
+      47.432,
+      323.124
+    ],
+    "Solids": [
+      320.942611274359,
+      61227.19600771213
+    ],
+    "Chloramines": [
+      0.3520000000000003,
+      13.043806107761023
+    ],
+    "Sulfate": [
+      129.00000000000003,
+      481.0306423059972
+    ],
+    "Conductivity": [
+      181.483753985146,
+      753.3426195583046
+    ],
+    "Organic_carbon": [
+      2.1999999999999886,
+      27.00670661116601
+    ],
+    "Trihalomethanes": [
+      0.7379999999999995,
+      124.0
+    ],
+    "Turbidity": [
+      1.4922066153042484,
+      6.739
+    ]
+  }
+}

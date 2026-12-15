@@ -1,0 +1,10 @@
+measurement,limit,source,"outside, all","outside, labelled potable"
+pH,6.5–8.5,US EPA secondary standard (40 CFR 143.3),0.5199283475145544,0.4619750283768445
+Hardness,no limit,—,,
+Total Dissolved Solids,≤ 500,US EPA secondary standard (40 CFR 143.3),0.999618320610687,1.0
+Chloramines,≤ 3.0,"WHO GDWQ, 4th ed. (2022)",0.9916030534351145,0.9902152641878669
+Sulfate,≤ 250,US EPA secondary standard (40 CFR 143.3),0.9754385964912281,0.9569620253164557
+Conductivity,no limit,—,,
+Organic Carbon,no limit,—,,
+Trihalomethanes,≤ 80,US EPA primary standard (NPDWR),0.18785197103781173,0.1901840490797546
+Turbidity,≤ 5,"WHO GDWQ, 4th ed. (2022)",0.09809160305343512,0.0949119373776908

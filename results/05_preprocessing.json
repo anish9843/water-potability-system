@@ -1,0 +1,104 @@
+{
+  "ph_values_set_missing_train": 9,
+  "smote_before": [
+    1598,
+    1022
+  ],
+  "smote_after": [
+    1598,
+    1598
+  ],
+  "imputer_comparison": {
+    "Mean": {
+      "ROC-AUC": 0.6619,
+      "std": 0.0241,
+      "Recall": 0.5136,
+      "F1": 0.5194
+    },
+    "Median": {
+      "ROC-AUC": 0.6535,
+      "std": 0.0189,
+      "Recall": 0.5205,
+      "F1": 0.516
+    },
+    "KNN k=3": {
+      "ROC-AUC": 0.6572,
+      "std": 0.0217,
+      "Recall": 0.5244,
+      "F1": 0.5173
+    },
+    "KNN k=5": {
+      "ROC-AUC": 0.6556,
+      "std": 0.017,
+      "Recall": 0.5274,
+      "F1": 0.5256
+    },
+    "KNN k=10": {
+      "ROC-AUC": 0.6603,
+      "std": 0.0205,
+      "Recall": 0.5244,
+      "F1": 0.5192
+    }
+  },
+  "balancing_comparison": {
+    "No balancing": {
+      "ROC-AUC": 0.6512,
+      "std": 0.0192,
+      "Recall": 0.4129,
+      "F1": 0.4713
+    },
+    "Class weights": {
+      "ROC-AUC": 0.6478,
+      "std": 0.0108,
+      "Recall": 0.4794,
+      "F1": 0.5015
+    },
+    "SMOTE": {
+      "ROC-AUC": 0.6556,
+      "std": 0.017,
+      "Recall": 0.5274,
+      "F1": 0.5256
+    }
+  },
+  "smote_settings": {
+    "SMOTE k=3, ratio 0.75": {
+      "ROC-AUC": 0.6704,
+      "std": 0.0198,
+      "Recall": 0.4736,
+      "F1": 0.5158
+    },
+    "SMOTE k=10, ratio 0.75": {
+      "ROC-AUC": 0.6575,
+      "std": 0.0118,
+      "Recall": 0.4716,
+      "F1": 0.5039
+    },
+    "SMOTE k=10, ratio 1.0": {
+      "ROC-AUC": 0.6563,
+      "std": 0.0098,
+      "Recall": 0.5274,
+      "F1": 0.5202
+    },
+    "SMOTE k=3, ratio 1.0": {
+      "ROC-AUC": 0.6557,
+      "std": 0.0168,
+      "Recall": 0.5284,
+      "F1": 0.5354
+    },
+    "SMOTE k=5, ratio 1.0": {
+      "ROC-AUC": 0.6556,
+      "std": 0.017,
+      "Recall": 0.5274,
+      "F1": 0.5256
+    },
+    "SMOTE k=5, ratio 0.75": {
+      "ROC-AUC": 0.6491,
+      "std": 0.0252,
+      "Recall": 0.4677,
+      "F1": 0.4996
+    }
+  },
+  "decision_imputer": "KNN k=5",
+  "decision_balancing": "SMOTE",
+  "decision_smote": "SMOTE k=5, ratio 1.0"
+}

@@ -1,0 +1,22 @@
+check,passed
+Health check answers,True
+Model info answers,True
+Model info lists 9 features,True
+Model info includes limitations,True
+Home page answers,True
+Typical sample is accepted,True
+pH 3 gives Non-Potable,True
+Blank Sulfate is accepted with a warning,True
+Numbers sent as text are accepted,True
+Text instead of a number → 400,True
+Negative value → 400,True
+Impossible pH 15 → 400,True
+Five blanks → 400,True
+Unknown field → 400,True
+Infinity → 400,True
+A list instead of an object → 400,True
+Not JSON → 400,True
+GET on predict → 405,True
+Unknown address → 404,True
+Oversized request → 413,True
+API decisions match Step 7 on all 656 rows,True

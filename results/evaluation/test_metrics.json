@@ -1,0 +1,78 @@
+{
+  "evaluated_at": "2026-12-03T12:31:09",
+  "test_rows": 656,
+  "model_settings": {
+    "colsample_bytree": 1.0,
+    "learning_rate": 0.05,
+    "max_depth": 11,
+    "min_child_weight": 1,
+    "n_estimators": 100,
+    "subsample": 0.8
+  },
+  "test_metrics": {
+    "roc_auc": 0.67,
+    "accuracy": 0.6341,
+    "balanced_accuracy": 0.6051,
+    "precision": 0.5354,
+    "recall": 0.4727,
+    "f1": 0.5021,
+    "specificity": 0.7375,
+    "false_positive_rate": 0.2625
+  },
+  "baseline": {
+    "roc_auc": 0.5,
+    "accuracy": 0.6098,
+    "balanced_accuracy": 0.5,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "specificity": 1.0,
+    "false_positive_rate": 0.0
+  },
+  "confusion_matrix": {
+    "tn": 295,
+    "fp": 105,
+    "fn": 135,
+    "tp": 121
+  },
+  "bootstrap_95ci": {
+    "roc_auc": [
+      0.6271,
+      0.7099
+    ],
+    "accuracy": [
+      0.5976,
+      0.6707
+    ],
+    "precision": [
+      0.468,
+      0.5991
+    ],
+    "recall": [
+      0.4124,
+      0.5351
+    ]
+  },
+  "uncertain_zone": {
+    "none": {
+      "answered": 1.0,
+      "accuracy_on_answered": 0.6341,
+      "precision_when_potable": 0.5354,
+      "unsafe_called_potable": 105.0
+    },
+    "0.40-0.60": {
+      "answered": 0.7378,
+      "accuracy_on_answered": 0.6798,
+      "precision_when_potable": 0.5962,
+      "unsafe_called_potable": 63.0
+    }
+  },
+  "calibration": {
+    "mean_raw": 0.4275,
+    "mean_calibrated": 0.3857,
+    "actual_share": 0.3902,
+    "brier_raw": 0.224,
+    "brier_calibrated": 0.2166
+  },
+  "note": "Single final evaluation of a model fixed in Step 6. The same train/test split (random_state 42) was used in an earlier version of this project, so the test set is not completely unseen; no setting was changed after seeing these results."
+}

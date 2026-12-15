@@ -1,0 +1,219 @@
+{
+  "name": "Water Potability Screening Model",
+  "version": "1.0",
+  "created": "2026-12-03T16:02:21",
+  "files": {
+    "xgb_pipeline.pkl": "0cd405412b3fdd4c693ce53949d7c420f9816e3390c932e1426ea234e42b1acd",
+    "probability_calibrator.pkl": "a014182d769befb92d949de9b4debad100bd668388c0ed40672d8c32f8aeebdf",
+    "water_potability.csv": "904004bde729bfe3d2e195f46343bceead09e32a0eb95bb8184e7e20e029b2bf"
+  },
+  "data": {
+    "source": "Kaggle water_potability.csv",
+    "rows": 3276,
+    "train_rows": 2620,
+    "test_rows": 656,
+    "potable_share": 0.3901
+  },
+  "features": [
+    {
+      "name": "ph",
+      "label": "pH",
+      "unit": "",
+      "training_range": [
+        0.2274990502021987,
+        13.54124023656798
+      ]
+    },
+    {
+      "name": "Hardness",
+      "label": "Hardness",
+      "unit": "mg/L",
+      "training_range": [
+        47.432,
+        323.124
+      ]
+    },
+    {
+      "name": "Solids",
+      "label": "Total Dissolved Solids",
+      "unit": "ppm",
+      "training_range": [
+        320.942611274359,
+        61227.19600771213
+      ]
+    },
+    {
+      "name": "Chloramines",
+      "label": "Chloramines",
+      "unit": "ppm",
+      "training_range": [
+        0.3520000000000003,
+        13.043806107761023
+      ]
+    },
+    {
+      "name": "Sulfate",
+      "label": "Sulfate",
+      "unit": "mg/L",
+      "training_range": [
+        129.00000000000003,
+        481.0306423059972
+      ]
+    },
+    {
+      "name": "Conductivity",
+      "label": "Conductivity",
+      "unit": "\u00b5S/cm",
+      "training_range": [
+        181.483753985146,
+        753.3426195583046
+      ]
+    },
+    {
+      "name": "Organic_carbon",
+      "label": "Organic Carbon",
+      "unit": "ppm",
+      "training_range": [
+        2.1999999999999886,
+        27.00670661116601
+      ]
+    },
+    {
+      "name": "Trihalomethanes",
+      "label": "Trihalomethanes",
+      "unit": "\u00b5g/L",
+      "training_range": [
+        0.7379999999999995,
+        124.0
+      ]
+    },
+    {
+      "name": "Turbidity",
+      "label": "Turbidity",
+      "unit": "NTU",
+      "training_range": [
+        1.4922066153042484,
+        6.739
+      ]
+    }
+  ],
+  "pipeline": [
+    "pH outside 2\u201312 set to missing",
+    "StandardScaler",
+    "KNNImputer (k=5)",
+    "SMOTE (k=5, training only)",
+    "XGBoost"
+  ],
+  "model_settings": {
+    "colsample_bytree": 1.0,
+    "learning_rate": 0.05,
+    "max_depth": 11,
+    "min_child_weight": 1,
+    "n_estimators": 100,
+    "subsample": 0.8
+  },
+  "selection": "GridSearchCV, 160 combinations, 5-fold stratified CV, ROC-AUC",
+  "cv_results": {
+    "roc_auc": {
+      "mean": 0.6878,
+      "std": 0.0135
+    },
+    "accuracy": {
+      "mean": 0.6565,
+      "std": 0.0067
+    },
+    "balanced_accuracy": {
+      "mean": 0.6348,
+      "std": 0.0095
+    },
+    "precision": {
+      "mean": 0.5632,
+      "std": 0.0126
+    },
+    "recall": {
+      "mean": 0.5361,
+      "std": 0.042
+    },
+    "f1": {
+      "mean": 0.5483,
+      "std": 0.0194
+    }
+  },
+  "test_results": {
+    "roc_auc": 0.67,
+    "accuracy": 0.6341,
+    "balanced_accuracy": 0.6051,
+    "precision": 0.5354,
+    "recall": 0.4727,
+    "f1": 0.5021,
+    "specificity": 0.7375,
+    "false_positive_rate": 0.2625
+  },
+  "test_95ci": {
+    "roc_auc": [
+      0.6271,
+      0.7099
+    ],
+    "accuracy": [
+      0.5976,
+      0.6707
+    ],
+    "precision": [
+      0.468,
+      0.5991
+    ],
+    "recall": [
+      0.4124,
+      0.5351
+    ]
+  },
+  "baseline_accuracy": 0.6098,
+  "decision_threshold": 0.5,
+  "uncertain_zone": {
+    "band": [
+      0.4,
+      0.6
+    ],
+    "test": {
+      "none": {
+        "answered": 1.0,
+        "accuracy_on_answered": 0.6341,
+        "precision_when_potable": 0.5354,
+        "unsafe_called_potable": 105.0
+      },
+      "0.40-0.60": {
+        "answered": 0.7378,
+        "accuracy_on_answered": 0.6798,
+        "precision_when_potable": 0.5962,
+        "unsafe_called_potable": 63.0
+      }
+    },
+    "lean_accuracy_cv": 0.5631,
+    "lean_potable_correct_cv": 0.4853,
+    "lean_non_potable_correct_cv": 0.6297
+  },
+  "calibration": {
+    "method": "Platt scaling on out-of-fold training scores",
+    "test": {
+      "mean_raw": 0.4275,
+      "mean_calibrated": 0.3857,
+      "actual_share": 0.3902,
+      "brier_raw": 0.224,
+      "brier_calibrated": 0.2166
+    }
+  },
+  "intended_use": "Educational screening aid that flags samples needing laboratory testing.",
+  "limitations": [
+    "Not a substitute for laboratory testing or a regulatory safety assessment.",
+    "Trained on one public dataset of unknown origin; may not generalise to other water sources.",
+    "Accuracy on the test set is not clearly above the 61% always-non-potable baseline; ROC-AUC 0.67.",
+    "Does not measure microbiological contamination, heavy metals or other parameters.",
+    "The same train/test split was used in an earlier project version."
+  ],
+  "environment": {
+    "python": "3.13.18",
+    "scikit-learn": "1.6.1",
+    "imbalanced-learn": "0.14.2",
+    "xgboost": "3.4.1"
+  }
+}

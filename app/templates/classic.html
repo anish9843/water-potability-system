@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water Potability Screening</title>
+<script src="/static/chart.umd.js"></script>
+<style>
+:root {
+  --ink: #1b1d1f; --ink2: #50555b; --muted: #868b91; --line: #e2e4e7; --bg: #f6f7f8; --card: #ffffff;
+  --blue: #2a6fd6; --blue-soft: #e8f0fc;
+  --green: #1d7a46; --green-soft: #e6f4ec;
+  --red: #b3261e; --red-soft: #fbeae9;
+  --amber: #9a5b00; --amber-soft: #fdf3e1;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+header { background: var(--card); border-bottom: 1px solid var(--line); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+header .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; flex-wrap: wrap; }
+h1 { font-size: 20px; margin: 0; }
+header p { margin: 0; color: var(--muted); font-size: 13px; }
+.notice { background: var(--amber-soft); color: var(--amber); border: 1px solid #f1d9ad; border-radius: 8px; padding: 10px 14px; margin: 20px 0 0; font-size: 14px; }
+main.wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding-top: 20px; padding-bottom: 40px; }
+@media (max-width: 860px) { main.wrap { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+.card h2 { font-size: 16px; margin: 0 0 4px; }
+.sub { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+@media (max-width: 520px) { .fields { grid-template-columns: 1fr; } }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+label .unit { font-weight: 400; color: var(--muted); }
+input { width: 100%; padding: 8px 10px; font: inherit; border: 1px solid #cfd3d8; border-radius: 6px; background: #fff; }
+input:focus { outline: 2px solid var(--blue); outline-offset: -1px; border-color: var(--blue); }
+input.bad { border-color: var(--red); background: var(--red-soft); }
+.hint { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+button { font: inherit; font-weight: 600; border-radius: 6px; padding: 9px 16px; cursor: pointer; border: 1px solid #cfd3d8; background: #fff; color: var(--ink); }
+button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+button:disabled { opacity: .6; cursor: wait; }
+.errors { margin-top: 14px; color: var(--red); font-size: 14px; }
+.errors:empty { display: none; }
+.empty { color: var(--muted); text-align: center; padding: 40px 10px; }
+.verdict { border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; }
+.verdict .title { font-size: 19px; font-weight: 700; }
+.verdict p { margin: 6px 0 0; font-size: 14px; }
+.verdict.Potable { background: var(--green-soft); color: var(--green); }
+.verdict.Non-Potable { background: var(--red-soft); color: var(--red); }
+.verdict.Uncertain { background: var(--amber-soft); color: var(--amber); }
+.prob { margin: 0 0 18px; }
+.prob .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink2); margin-bottom: 5px; }
+.bar { position: relative; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--red-soft) 0 40%, var(--amber-soft) 40% 60%, var(--green-soft) 60% 100%); border: 1px solid var(--line); }
+.bar .marker { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--ink); }
+.scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
+h3 { font-size: 14px; margin: 18px 0 8px; }
+.factor { display: grid; grid-template-columns: 150px minmax(0, 1fr) 54px; align-items: center; gap: 10px; font-size: 13px; padding: 4px 0; }
+.factor .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.factor .name small { display: block; color: var(--muted); font-size: 11.5px; }
+.track { position: relative; height: 10px; background: var(--bg); border-radius: 5px; }
+.track::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--muted); }
+.fill { position: absolute; top: 0; bottom: 0; border-radius: 5px; }
+.fill.up { left: 50%; background: var(--green); }
+.fill.down { right: 50%; background: var(--red); }
+.factor .val { text-align: right; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.legend { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin: 2px 0 0 160px; padding-right: 64px; }
+.warn { background: var(--amber-soft); color: var(--amber); border-radius: 6px; padding: 8px 12px; font-size: 13px; margin-top: 8px; }
+.disclaimer { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink2); }
+.ref { grid-column: 1 / -1; }
+.ref .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .ref .layout { grid-template-columns: 1fr; } }
+.chartbox { position: relative; height: 260px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--ink2); font-weight: 600; font-size: 12px; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.chip.within { background: var(--green-soft); color: var(--green); }
+.chip.above, .chip.below { background: var(--red-soft); color: var(--red); }
+.chip.no_limit, .chip.missing { background: var(--bg); color: var(--muted); }
+.basis { color: var(--muted); font-size: 11.5px; }
+.refnote { background: var(--blue-soft); color: #1d4f9a; border-radius: 6px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
+.about { grid-column: 1 / -1; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+@media (max-width: 700px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { background: var(--bg); border-radius: 8px; padding: 12px; }
+.stat .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat .l { font-size: 12px; color: var(--ink2); }
+.about ul { margin: 6px 0 0; padding-left: 20px; color: var(--ink2); font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Water Potability Screening</h1>
+    <p>XGBoost screening model · <span id="version">loading…</span></p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="notice"><strong>Screening tool only.</strong> This result is an estimate from a machine-learning model. It is not a laboratory test and must not be used as proof that water is safe to drink.</div>
+</div>
+
+<main class="wrap">
+  <section class="card">
+    <h2>Water sample measurements</h2>
+    <p class="sub">Enter the nine measurements. Up to three may be left blank; they will be estimated from similar samples.</p>
+    <form id="form" novalidate>
+      <div class="fields" id="fields"></div>
+      <div class="actions">
+        <button type="submit" class="primary" id="submit">Check sample</button>
+        <button type="button" id="example">Fill example</button>
+        <button type="button" id="acidic">Example: acidic water</button>
+        <button type="button" id="clear">Clear</button>
+      </div>
+      <div class="errors" id="errors" role="alert"></div>
+    </form>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <h2>Result</h2>
+    <div id="result"><div class="empty">Enter the measurements and press <strong>Check sample</strong>.</div></div>
+  </section>
+
+  <section class="card ref">
+    <h2>Reference limit check</h2>
+    <p class="sub">A separate, rule-based comparison of each measurement with published drinking-water limits. It is <strong>not</strong> part of the machine-learning prediction.</p>
+    <div class="refnote">In the training dataset, every sample breaks at least one of these limits, including all samples labelled potable (for example, every sample has dissolved solids above 500 ppm). The dataset's labels were therefore not set by these limits, so the model and this check can disagree.</div>
+    <div id="refbody"><div class="empty">The comparison appears after you check a sample.</div></div>
+  </section>
+
+  <section class="card about">
+    <h2>About this model</h2>
+    <p class="sub">Results measured once on 656 samples held back from training.</p>
+    <div class="stats" id="stats"></div>
+    <h3>Limitations</h3>
+    <ul id="limitations"></ul>
+  </section>
+</main>
+
+<script>
+const EXAMPLE = { ph: 7.04, Hardness: 196.93, Solids: 20866.34, Chloramines: 7.12, Sulfate: 333.07,
+                  Conductivity: 424.94, Organic_carbon: 14.21, Trihalomethanes: 66.57, Turbidity: 3.97 };
+const MAX_BLANK = 3;
+let FEATURES = [];
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else node.setAttribute(k, v);
+  }
+  for (const c of children) node.append(c);
+  return node;
+}
+
+function fmt(x) {
+  return Math.abs(x) >= 1000 ? Math.round(x).toLocaleString() : (+x.toFixed(2)).toString();
+}
+
+function buildForm(features) {
+  const box = document.getElementById("fields");
+  box.replaceChildren();
+  for (const f of features) {
+    const [lo, hi] = f.training_range;
+    const label = el("label", { for: f.name }, f.label + " ");
+    if (f.unit) label.append(el("span", { class: "unit", text: "(" + f.unit + ")" }));
+    const input = el("input", { id: f.name, name: f.name, type: "number", step: "any", min: "0",
+                                inputmode: "decimal", placeholder: "blank = estimate" });
+    if (f.name === "ph") input.setAttribute("max", "14");
+    box.append(el("div", {}, label, input, el("div", { class: "hint", text: "Training range " + fmt(lo) + " – " + fmt(hi) })));
+  }
+}
+
+function fill(values) {
+  for (const f of FEATURES) document.getElementById(f.name).value = values[f.name] ?? "";
+  document.getElementById("errors").textContent = "";
+  for (const i of document.querySelectorAll("input")) i.classList.remove("bad");
+}
+
+function readForm() {
+  const values = {}, problems = [];
+  let blanks = 0;
+  for (const f of FEATURES) {
+    const input = document.getElementById(f.name);
+    input.classList.remove("bad");
+    const text = input.value.trim();
+    if (text === "") {
+      if (input.validity.badInput) { problems.push(f.label + ": not a number."); input.classList.add("bad"); continue; }
+      values[f.name] = null; blanks++; continue;
+    }
+    const n = Number(text);
+    if (!Number.isFinite(n)) { problems.push(f.label + ": not a number."); input.classList.add("bad"); }
+    else if (n < 0) { problems.push(f.label + ": cannot be negative."); input.classList.add("bad"); }
+    else if (f.name === "ph" && n > 14) { problems.push("pH must be between 0 and 14."); input.classList.add("bad"); }
+    values[f.name] = n;
+  }
+  if (blanks > MAX_BLANK) problems.push(blanks + " values are blank; at most " + MAX_BLANK + " can be left blank.");
+  return { values, problems };
+}
+
+function renderResult(r) {
+  const box = document.getElementById("result");
+  const titles = { "Potable": "✅ Likely potable", "Non-Potable": "❌ Likely NOT potable",
+                   "Uncertain": "⚠️ Uncertain — laboratory test required" };
+  const verdict = el("div", { class: "verdict " + r.decision },
+    el("div", { class: "title", text: titles[r.decision] }), el("p", { text: r.message }));
+
+  const pct = Math.round(r.probability_potable * 100);
+  const marker = el("div", { class: "marker" });
+  marker.style.left = Math.min(100, Math.max(0, r.raw_score * 100)) + "%";
+  const prob = el("div", { class: "prob" },
+    el("div", { class: "row" }, el("span", { text: "Model score " + r.raw_score.toFixed(2) + " (marker)" }), el("strong", { text: "Calibrated probability potable: " + pct + "%" })),
+    el("div", { class: "bar" }, marker),
+    el("div", { class: "scale" }, el("span", { text: "Not potable" }), el("span", { text: "Uncertain (0.40–0.60)" }), el("span", { text: "Potable" })));
+
+  const maxAbs = Math.max(...r.factors.map(f => Math.abs(f.contribution)), 0.01);
+  const factors = r.factors.map(f => {
+    const shown = f.value === null ? "blank" : fmt(f.value) + (f.unit ? " " + f.unit : "");
+    const fillBar = el("div", { class: "fill " + (f.contribution > 0 ? "up" : "down") });
+    fillBar.style.width = (Math.abs(f.contribution) / maxAbs * 50) + "%";
+    return el("div", { class: "factor" },
+      el("div", { class: "name" }, f.label, el("small", { text: shown + (f.estimated ? " · estimated" : "") })),
+      el("div", { class: "track" }, fillBar),
+      el("div", { class: "val", text: (f.contribution > 0 ? "+" : "") + f.contribution.toFixed(2) }));
+  });
+
+  const warnings = r.warnings.map(w => el("div", { class: "warn", text: w }));
+  const disclaimer = el("div", { class: "disclaimer",
+    text: "This is a screening estimate, not a safety certificate. The model was trained on a public dataset and does not test for bacteria, heavy metals or other contaminants. Always confirm with an accredited laboratory before drinking untreated water." });
+
+  box.replaceChildren(verdict, prob, el("h3", { text: "Why this result" }), ...factors,
+    el("div", { class: "legend" }, el("span", { text: "← towards not potable" }), el("span", { text: "towards potable →" })),
+    ...warnings, disclaimer);
+}
+
+const STATUS_TEXT = { within: "Within limit", above: "Above limit", below: "Below range", no_limit: "No limit set", missing: "Blank" };
+let refChart = null;
+
+function limitText(c) {
+  if (c.low !== null && c.high !== null) return fmt(c.low) + " – " + fmt(c.high);
+  if (c.high !== null) return "≤ " + fmt(c.high);
+  return "—";
+}
+
+function renderReference(checks) {
+  const box = document.getElementById("refbody");
+  const rows = checks.map(c => el("tr", {},
+    el("td", {}, c.label, el("div", { class: "basis", text: c.unit })),
+    el("td", { class: "num", text: c.value === null ? "blank" : fmt(c.value) }),
+    el("td", { class: "num", text: limitText(c) }),
+    el("td", {}, el("span", { class: "chip " + c.status, text: STATUS_TEXT[c.status] })),
+    el("td", {}, el("div", { class: "basis", text: (c.source ? c.source + ". " : "") + c.basis }))));
+  const table = el("table", {}, el("thead", {}, el("tr", {},
+      el("th", { text: "Measurement" }), el("th", { text: "Value" }), el("th", { text: "Limit" }),
+      el("th", { text: "Status" }), el("th", { text: "Source" }))), el("tbody", {}, ...rows));
+  const canvas = el("canvas", { id: "refchart", "aria-label": "Measured value as a percentage of each upper limit" });
+  const left = el("div", {}, el("h3", { text: "Measured value as % of the upper limit (100% = at the limit)" }), el("div", { class: "chartbox" }, canvas));
+  box.replaceChildren(el("div", { class: "layout" }, left, el("div", {}, table)));
+
+  const charted = checks.filter(c => c.high !== null && c.low === null && c.value !== null);
+  const pct = charted.map(c => Math.max(1, c.value / c.high * 100));
+  if (refChart) refChart.destroy();
+  if (typeof Chart === "undefined") {
+    left.append(el("div", { class: "basis", text: "Chart unavailable (Chart.js did not load). The table shows the same comparison." }));
+    return;
+  }
+  const limitLine = { id: "limitLine", afterDatasetsDraw(chart) {
+    const x = chart.scales.x.getPixelForValue(100), { top, bottom } = chart.chartArea, ctx = chart.ctx;
+    ctx.save(); ctx.strokeStyle = "#1b1d1f"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke(); ctx.restore(); } };
+  refChart = new Chart(canvas, {
+    type: "bar",
+    data: { labels: charted.map(c => c.label), datasets: [{ data: pct, borderRadius: 4,
+      backgroundColor: charted.map(c => c.status === "above" ? "#b3261e" : "#1d7a46") }] },
+    options: { indexAxis: "y", maintainAspectRatio: false, animation: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => {
+        const c = charted[ctx.dataIndex];
+        return fmt(c.value) + " " + c.unit + " vs limit " + fmt(c.high) + " (" + Math.round(c.value / c.high * 100) + "%)"; } } } },
+      scales: { x: { type: "logarithmic", min: 1, title: { display: true, text: "% of limit (log scale)" },
+                     ticks: { maxRotation: 0, autoSkip: false, callback: v => [1, 10, 100, 1000, 10000].includes(v) ? v + "%" : "" } },
+                y: { grid: { display: false } } } },
+    plugins: [limitLine] });
+}
+
+async function submit(event) {
+  event.preventDefault();
+  const errors = document.getElementById("errors");
+  const { values, problems } = readForm();
+  if (problems.length) { errors.textContent = problems.join(" "); return; }
+  errors.textContent = "";
+  const button = document.getElementById("submit");
+  button.disabled = true; button.textContent = "Checking…";
+  try {
+    const res = await fetch("/api/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) });
+    const data = await res.json();
+    if (!data.ok) { errors.textContent = (data.errors || [data.error]).join(" "); return; }
+    renderResult(data);
+    const ref = await (await fetch("/api/reference", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) })).json();
+    if (ref.ok) renderReference(ref.checks);
+  } catch (e) {
+    errors.textContent = "Could not reach the server. Is the app still running?";
+  } finally {
+    button.disabled = false; button.textContent = "Check sample";
+  }
+}
+
+function renderAbout(info) {
+  document.getElementById("version").textContent = "version " + info.version;
+  const t = info.test_results, ci = info.test_95ci;
+  const stat = (v, l) => el("div", { class: "stat" }, el("div", { class: "v", text: v }), el("div", { class: "l", text: l }));
+  document.getElementById("stats").replaceChildren(
+    stat(t.roc_auc.toFixed(2), "ROC-AUC (0.5 = guessing) · 95% CI " + ci.roc_auc[0].toFixed(2) + "–" + ci.roc_auc[1].toFixed(2)),
+    stat((t.accuracy * 100).toFixed(1) + "%", "Accuracy · baseline " + (info.baseline_accuracy * 100).toFixed(0) + "% (always 'not potable')"),
+    stat((t.precision * 100).toFixed(0) + "%", "Precision: of samples called potable, share that were"),
+    stat((t.recall * 100).toFixed(0) + "%", "Recall: of potable samples, share found"));
+  document.getElementById("limitations").replaceChildren(...info.limitations.map(x => el("li", { text: x })));
+}
+
+async function start() {
+  try {
+    const info = await (await fetch("/api/model-info")).json();
+    FEATURES = info.features;
+    buildForm(FEATURES);
+    renderAbout(info);
+  } catch (e) {
+    document.getElementById("errors").textContent = "Could not load the model information from the server.";
+  }
+}
+
+document.getElementById("form").addEventListener("submit", submit);
+document.getElementById("example").addEventListener("click", () => fill(EXAMPLE));
+document.getElementById("acidic").addEventListener("click", () => fill({ ...EXAMPLE, ph: 3.0 }));
+document.getElementById("clear").addEventListener("click", () => fill({}));
+start();
+</script>
+</body>
+</html>

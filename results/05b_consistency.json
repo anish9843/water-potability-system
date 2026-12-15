@@ -1,0 +1,12 @@
+{
+  "Feature order unchanged": true,
+  "Row count unchanged (train)": true,
+  "Row count unchanged (test)": true,
+  "Still 9 columns, none added": true,
+  "No missing values (train)": true,
+  "No missing values (test)": true,
+  "All values are finite numbers": true,
+  "Numeric data type": "float64",
+  "Target unchanged": true,
+  "Target not among the features": true
+}

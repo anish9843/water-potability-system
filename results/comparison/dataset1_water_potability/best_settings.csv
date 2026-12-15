@@ -1,0 +1,6 @@
+,Best settings,Search time (s),Predict (ms/row)
+Logistic Regression,"{""C"": 0.01}",4.0,0.03
+Decision Tree,"{""criterion"": ""entropy"", ""max_depth"": 7, ""min_samples_leaf"": 20}",15.9,0.025
+Random Forest,"{""max_depth"": 20, ""max_features"": 0.5, ""min_samples_leaf"": 1, ""n_estimators"": 500}",183.5,0.095
+SVM (RBF),"{""C"": 10, ""gamma"": 0.1}",26.8,0.081
+XGBoost,"{""colsample_bytree"": 1.0, ""learning_rate"": 0.05, ""max_depth"": 11, ""min_child_weight"": 1, ""n_estimators"": 100, ""subsample"": 0.8}",2.3,0.032

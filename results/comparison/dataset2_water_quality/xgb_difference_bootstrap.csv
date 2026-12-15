@@ -1,0 +1,5 @@
+,xgb_minus_model,ci_low,ci_high,share_xgb_better
+Logistic Regression,0.1471,0.1162,0.1803,1.0
+Decision Tree,0.0185,0.0078,0.0305,1.0
+Random Forest,0.0052,0.0014,0.0113,0.9995
+SVM (RBF),0.0304,0.0191,0.0424,1.0

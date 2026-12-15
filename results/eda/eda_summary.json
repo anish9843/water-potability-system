@@ -1,0 +1,55 @@
+{
+  "missing_vs_target": {
+    "ph": {
+      "non_potable_%": 15.72,
+      "potable_%": 13.85,
+      "p_value": 0.159
+    },
+    "Sulfate": {
+      "non_potable_%": 24.42,
+      "potable_%": 22.93,
+      "p_value": 0.348
+    },
+    "Trihalomethanes": {
+      "non_potable_%": 5.36,
+      "potable_%": 4.3,
+      "p_value": 0.203
+    }
+  },
+  "iqr_outliers": {
+    "ph": 46,
+    "Hardness": 83,
+    "Solids": 47,
+    "Chloramines": 61,
+    "Sulfate": 41,
+    "Conductivity": 11,
+    "Organic_carbon": 25,
+    "Trihalomethanes": 33,
+    "Turbidity": 19
+  },
+  "ph_extreme_count": 13,
+  "ph_extreme_labelled_potable": 4,
+  "correlation_with_target": {
+    "Solids": 0.0337,
+    "Organic_carbon": -0.03,
+    "Chloramines": 0.0238,
+    "Sulfate": -0.0236,
+    "Hardness": -0.0138,
+    "Conductivity": -0.0081,
+    "Trihalomethanes": 0.0071,
+    "ph": -0.0036,
+    "Turbidity": 0.0016
+  },
+  "max_feature_feature_correlation": 0.1718,
+  "single_feature_auc": {
+    "Turbidity": 0.5006,
+    "ph": 0.5013,
+    "Trihalomethanes": 0.5031,
+    "Conductivity": 0.5061,
+    "Hardness": 0.5063,
+    "Sulfate": 0.5098,
+    "Chloramines": 0.5148,
+    "Solids": 0.5155,
+    "Organic_carbon": 0.5158
+  }
+}

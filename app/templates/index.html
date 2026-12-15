@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water Potability Screening — Dashboard</title>
+<script src="/static/chart.umd.js"></script>
+<style>
+:root {
+  --ink: #1b1d1f; --ink2: #50555b; --muted: #868b91; --line: #e2e4e7; --bg: #f6f7f8; --card: #ffffff;
+  --blue: #2a6fd6; --blue-soft: #e8f0fc;
+  --green: #1d7a46; --green-soft: #e6f4ec;
+  --red: #b3261e; --red-soft: #fbeae9;
+  --amber: #9a5b00; --amber-soft: #fdf3e1;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+header { background: var(--card); border-bottom: 1px solid var(--line); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+header .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; flex-wrap: wrap; }
+h1 { font-size: 20px; margin: 0; }
+header p { margin: 0; color: var(--muted); font-size: 13px; }
+.notice { background: var(--amber-soft); color: var(--amber); border: 1px solid #f1d9ad; border-radius: 8px; padding: 10px 14px; margin: 20px 0 0; font-size: 14px; }
+main.wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding-top: 20px; padding-bottom: 40px; }
+@media (max-width: 860px) { main.wrap { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+.card h2 { font-size: 16px; margin: 0 0 4px; }
+.sub { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+@media (max-width: 520px) { .fields { grid-template-columns: 1fr; } }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+label .unit { font-weight: 400; color: var(--muted); }
+input { width: 100%; padding: 8px 10px; font: inherit; border: 1px solid #cfd3d8; border-radius: 6px; background: #fff; }
+input:focus { outline: 2px solid var(--blue); outline-offset: -1px; border-color: var(--blue); }
+input.bad { border-color: var(--red); background: var(--red-soft); }
+.hint { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+button { font: inherit; font-weight: 600; border-radius: 6px; padding: 9px 16px; cursor: pointer; border: 1px solid #cfd3d8; background: #fff; color: var(--ink); }
+button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+button:disabled { opacity: .6; cursor: wait; }
+.errors { margin-top: 14px; color: var(--red); font-size: 14px; }
+.errors:empty { display: none; }
+.empty { color: var(--muted); text-align: center; padding: 40px 10px; }
+.verdict { border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; }
+.verdict .title { font-size: 19px; font-weight: 700; }
+.verdict p { margin: 6px 0 0; font-size: 14px; }
+.verdict.Potable { background: var(--green-soft); color: var(--green); }
+.verdict.Non-Potable { background: var(--red-soft); color: var(--red); }
+.verdict.Uncertain { background: var(--amber-soft); color: var(--amber); }
+.prob { margin: 0 0 18px; }
+.prob .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink2); margin-bottom: 5px; }
+.bar { position: relative; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--red-soft) 0 40%, var(--amber-soft) 40% 60%, var(--green-soft) 60% 100%); border: 1px solid var(--line); }
+.bar .marker { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--ink); }
+.scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
+h3 { font-size: 14px; margin: 18px 0 8px; }
+.factor { display: grid; grid-template-columns: 150px minmax(0, 1fr) 54px; align-items: center; gap: 10px; font-size: 13px; padding: 4px 0; }
+.factor .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.factor .name small { display: block; color: var(--muted); font-size: 11.5px; }
+.track { position: relative; height: 10px; background: var(--bg); border-radius: 5px; }
+.track::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--muted); }
+.fill { position: absolute; top: 0; bottom: 0; border-radius: 5px; }
+.fill.up { left: 50%; background: var(--green); }
+.fill.down { right: 50%; background: var(--red); }
+.factor .val { text-align: right; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.legend { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin: 2px 0 0 160px; padding-right: 64px; }
+.warn { background: var(--amber-soft); color: var(--amber); border-radius: 6px; padding: 8px 12px; font-size: 13px; margin-top: 8px; }
+.disclaimer { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink2); }
+.ref { grid-column: 1 / -1; }
+.ref .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .ref .layout { grid-template-columns: 1fr; } }
+.chartbox { position: relative; height: 260px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--ink2); font-weight: 600; font-size: 12px; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.chip.within { background: var(--green-soft); color: var(--green); }
+.chip.above, .chip.below { background: var(--red-soft); color: var(--red); }
+.chip.no_limit, .chip.missing { background: var(--bg); color: var(--muted); }
+.basis { color: var(--muted); font-size: 11.5px; }
+.refnote { background: var(--blue-soft); color: #1d4f9a; border-radius: 6px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
+.about { grid-column: 1 / -1; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+@media (max-width: 700px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { background: var(--bg); border-radius: 8px; padding: 12px; }
+.stat .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat .l { font-size: 12px; color: var(--ink2); }
+.about ul { margin: 6px 0 0; padding-left: 20px; color: var(--ink2); font-size: 14px; }
+
+nav.tabs { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+nav.tabs .wrap { display: flex; gap: 4px; overflow-x: auto; }
+nav.tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 12px 14px; color: var(--ink2); white-space: nowrap; }
+nav.tabs button.active { color: var(--blue); border-bottom-color: var(--blue); }
+nav.tabs .count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px; background: var(--bg); font-size: 11.5px; color: var(--ink2); }
+main.wrap.page { display: none; }
+main.wrap.page.active { display: grid; }
+.full { grid-column: 1 / -1; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.tile .v { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile .l { font-size: 12px; color: var(--ink2); }
+.tile.g .v { color: var(--green); } .tile.r .v { color: var(--red); } .tile.a .v { color: var(--amber); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+.chip.Potable { background: var(--green-soft); color: var(--green); }
+.chip.Non-Potable { background: var(--red-soft); color: var(--red); }
+.chip.Uncertain { background: var(--amber-soft); color: var(--amber); }
+.chip.src { background: var(--bg); color: var(--ink2); font-weight: 500; }
+.tablewrap { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.tablewrap th { position: sticky; top: 0; background: var(--card); }
+button.small { padding: 3px 9px; font-size: 12px; font-weight: 500; }
+button.danger { color: var(--red); border-color: #e8b4b0; }
+.row-actions { display: flex; gap: 6px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.toolbar input[type=search] { max-width: 260px; }
+.toolbar select { padding: 8px; border: 1px solid #cfd3d8; border-radius: 6px; font: inherit; }
+.inline { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; margin: 0; }
+.inline input { width: auto; }
+.toast { position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: .94; }
+.cm { display: grid; grid-template-columns: 90px 1fr 1fr; gap: 6px; font-size: 13px; }
+.cm div { padding: 12px 8px; border-radius: 6px; text-align: center; }
+.cm .h { color: var(--ink2); font-weight: 600; padding: 6px; }
+.cm .ok { background: var(--green-soft); color: var(--green); }
+.cm .bad { background: var(--red-soft); color: var(--red); }
+.cm b { display: block; font-size: 22px; }
+.note { color: var(--ink2); font-size: 13px; margin: 8px 0 0; }
+.chartbox.tall { height: 320px; }
+a.link { color: var(--blue); }
+.mt { margin-top: 20px; }
+
+.hero { grid-column: 1 / -1; background: linear-gradient(135deg, #1d4f9a, #2a78d6); color: #fff; border-radius: 12px; padding: 26px 28px; }
+.hero h2 { margin: 0 0 6px; font-size: 22px; }
+.hero p { margin: 0; opacity: .92; max-width: 760px; }
+.hero .meta { margin-top: 12px; font-size: 12.5px; opacity: .8; }
+.hero .actions button { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.4); color: #fff; }
+.hero .actions button.primary { background: #fff; color: #1d4f9a; border-color: #fff; }
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
+.flow .step { flex: 1 1 110px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 12.5px; }
+.flow .step b { display: block; font-size: 13px; margin-bottom: 2px; color: var(--ink); }
+.flow .step span { color: var(--ink2); }
+.flow .step.ml { background: var(--blue-soft); border-color: #bcd3f5; }
+.flow .arrow { align-self: center; color: var(--muted); font-size: 18px; }
+.recent li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.recent { list-style: none; padding: 0; margin: 0; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13px; }
+.kv dt { color: var(--ink2); } .kv dd { margin: 0; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Water Potability Screening</h1>
+    <p>XGBoost screening model · <span id="version">loading…</span> · <a class="link" href="/classic">classic view</a></p>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap">
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="check">Check a sample</button>
+    <button data-tab="history">History <span class="count" id="histcount">0</span></button>
+    <button data-tab="batch">Batch check (CSV)</button>
+    <button data-tab="performance">Model performance</button>
+    <button data-tab="about">About</button>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="notice"><strong>Screening tool only.</strong> Results are estimates from a machine-learning model. They are not a laboratory test and must not be used as proof that water is safe to drink.</div>
+</div>
+
+<main class="wrap page active" id="page-overview">
+  <section class="hero">
+    <h2>Water Potability System Using XGBoost</h2>
+    <p>Screens a water sample from nine physicochemical measurements, estimates whether it is likely to be potable, explains which measurements drove the result, and refers borderline samples to a laboratory.</p>
+    <div class="actions">
+      <button type="button" class="primary" data-go="check">Check a sample</button>
+      <button type="button" data-go="batch">Check a CSV file</button>
+      <button type="button" data-go="performance">See model performance</button>
+    </div>
+    <div class="meta">Final year project · Anish Bajagain (00021586) · EC3319</div>
+  </section>
+  <div class="tiles full" id="ovtiles"></div>
+  <section class="card full">
+    <h2>How a prediction is made</h2>
+    <p class="sub">Every step after validation was learned from the 2,620 training samples only; the 656 test samples were used once, for the final evaluation.</p>
+    <div class="flow">
+      <div class="step"><b>1. Input</b><span>Nine measurements; up to three may be blank</span></div><div class="arrow">→</div>
+      <div class="step"><b>2. Validate</b><span>Reject text, negatives, pH outside 0–14; warn outside training range</span></div><div class="arrow">→</div>
+      <div class="step"><b>3. Clean</b><span>pH outside 2–12 treated as missing</span></div><div class="arrow">→</div>
+      <div class="step"><b>4. Standardise</b><span>Mean 0, SD 1 using training statistics</span></div><div class="arrow">→</div>
+      <div class="step"><b>5. Fill gaps</b><span>KNN imputation from the 5 most similar samples</span></div><div class="arrow">→</div>
+      <div class="step ml"><b>6. XGBoost</b><span>100 trees, depth 11, trained with SMOTE balancing</span></div><div class="arrow">→</div>
+      <div class="step ml"><b>7. Calibrate</b><span>Platt scaling gives an honest probability</span></div><div class="arrow">→</div>
+      <div class="step"><b>8. Decide</b><span>Potable / Not potable, or Uncertain (score 0.40–0.60) → lab</span></div><div class="arrow">→</div>
+      <div class="step"><b>9. Explain</b><span>Top factors (TreeSHAP) and a separate reference-limit check</span></div>
+    </div>
+  </section>
+  <section class="card"><h2>Dataset at a glance</h2><p class="sub">Kaggle "Water Potability" dataset.</p><div class="chartbox"><canvas id="ovclass"></canvas></div><dl class="kv mt" id="ovdata"></dl></section>
+  <section class="card"><h2>Missing values per measurement</h2><p class="sub">Gaps in the original data, filled by KNN imputation inside the pipeline.</p><div class="chartbox"><canvas id="ovmissing"></canvas></div></section>
+  <section class="card"><h2>Your recent checks</h2><p class="sub" id="ovhistsub"></p><ul class="recent" id="ovrecent"></ul><div class="actions"><button type="button" data-go="history">Open history</button></div></section>
+  <section class="card"><h2>What the results mean</h2>
+    <dl class="kv">
+      <dt>ROC-AUC 0.670</dt><dd>Ranks a potable above a non-potable sample 67% of the time (0.5 = guessing)</dd>
+      <dt>Accuracy 63.4%</dt><dd>Only slightly above the 61% achieved by always answering "not potable"</dd>
+      <dt>Uncertain zone</dt><dd>Cuts unsafe-called-potable errors from 105 to 63 by referring 26% of samples to a lab</dd>
+      <dt>Second dataset</dt><dd>The same method reaches ROC-AUC 0.986, showing the limit comes from the data, not the method</dd>
+    </dl>
+    <p class="note">This is a screening aid. It cannot detect bacteria, heavy metals or other contaminants and does not replace laboratory testing.</p>
+  </section>
+</main>
+
+<main class="wrap page" id="page-check">
+  <section class="card">
+    <h2>Water sample measurements</h2>
+    <p class="sub">Enter the nine measurements. Up to three may be left blank; they will be estimated from similar samples.</p>
+    <form id="form" novalidate>
+      <div class="fields" id="fields"></div>
+      <div class="fields mt">
+        <div><label for="samplelabel">Sample name <span class="unit">(optional)</span></label><input id="samplelabel" maxlength="80" placeholder="e.g. Well 3, 12 Dec"></div>
+        <div style="align-self:end"><label class="inline"><input type="checkbox" id="savehist" checked> Save to history</label></div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="primary" id="submit">Check sample</button>
+        <button type="button" id="example">Fill example</button>
+        <button type="button" id="acidic">Example: acidic water</button>
+        <button type="button" id="clear">Clear</button>
+      </div>
+      <div class="errors" id="errors" role="alert"></div>
+    </form>
+  </section>
+  <section class="card" aria-live="polite">
+    <h2>Result</h2>
+    <div id="result"><div class="empty">Enter the measurements and press <strong>Check sample</strong>.</div></div>
+  </section>
+  <section class="card ref">
+    <h2>Reference limit check</h2>
+    <p class="sub">A separate, rule-based comparison of each measurement with published drinking-water limits. It is <strong>not</strong> part of the machine-learning prediction.</p>
+    <div class="refnote">In the training dataset, every sample breaks at least one of these limits, including all samples labelled potable (for example, every sample has dissolved solids above 500 ppm). The dataset's labels were therefore not set by these limits, so the model and this check can disagree.</div>
+    <div id="refbody"><div class="empty">The comparison appears after you check a sample.</div></div>
+  </section>
+</main>
+
+<main class="wrap page" id="page-history">
+  <div class="tiles full" id="histtiles"></div>
+  <section class="card"><h2>Decisions so far</h2><p class="sub">Share of all saved checks.</p><div class="chartbox"><canvas id="histpie"></canvas></div></section>
+  <section class="card"><h2>Model score over time</h2><p class="sub">Each dot is one saved check (latest 200), coloured by decision. The shaded band is the uncertain zone (score 0.40–0.60); hover a dot for its calibrated probability.</p><div class="chartbox"><canvas id="histline"></canvas></div></section>
+  <section class="card full">
+    <h2>Saved checks</h2>
+    <div class="toolbar">
+      <input type="search" id="histsearch" placeholder="Search name or factor">
+      <select id="histfilter"><option value="">All decisions</option><option>Potable</option><option>Non-Potable</option><option>Uncertain</option></select>
+      <button type="button" id="histexport">Export CSV</button>
+      <button type="button" id="histclear" class="danger">Clear history</button>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>When</th><th>Name</th><th>Source</th><th>Decision</th><th>P(potable)</th><th>Limits broken</th><th>Strongest factor</th><th></th></tr></thead><tbody id="histrows"></tbody></table></div>
+    <p class="note" id="histnote"></p>
+  </section>
+</main>
+
+<main class="wrap page" id="page-batch">
+  <section class="card full">
+    <h2>Check many samples at once</h2>
+    <p class="sub">Upload a CSV with the columns <code>ph, Hardness, Solids, Chloramines, Sulfate, Conductivity, Organic_carbon, Trihalomethanes, Turbidity</code> (blank cells allowed, up to 3 per row, at most 5,000 rows). If the file also has a <code>Potability</code> column (0/1), the page reports how well the model did on it.</p>
+    <div class="toolbar">
+      <a class="link" href="/api/batch/template.csv">Download a template CSV</a>
+      <input type="file" id="batchfile" accept=".csv,text/csv" style="max-width:320px">
+      <label class="inline"><input type="checkbox" id="batchsave"> Save results to history</label>
+      <button type="button" class="primary" id="batchgo">Check file</button>
+    </div>
+    <div class="errors" id="batcherrors" role="alert"></div>
+  </section>
+  <div class="full" id="batchout"></div>
+</main>
+
+<main class="wrap page" id="page-performance">
+  <div class="tiles full" id="perftiles"></div>
+  <section class="card"><h2>Test-set confusion matrix</h2><p class="sub">656 held-back samples, threshold 0.5.</p><div id="perfcm"></div></section>
+  <section class="card"><h2>Effect of the "uncertain → lab" zone</h2><p class="sub">Test set: unsafe water called potable, with and without the 0.40–0.60 zone.</p><div class="chartbox"><canvas id="perfzone"></canvas></div><p class="note" id="perfzonenote"></p></section>
+  <section class="card full"><h2>Algorithm comparison on two datasets</h2><p class="sub">Test ROC-AUC of each algorithm with the same pipeline and tuning. <strong>Faded bars</strong>: main dataset (Water Potability). <strong>Solid bars</strong>: second dataset (Kaggle "Water Quality", is_safe).</p><div class="chartbox tall"><canvas id="perfcompare"></canvas></div><div id="perfcomparetable" class="mt"></div></section>
+  <section class="card"><h2>Learning curve</h2><p class="sub">ROC-AUC as the training set grows (5-fold CV).</p><div class="chartbox"><canvas id="perflearn"></canvas></div></section>
+  <section class="card"><h2>Training vs validation loss</h2><p class="sub">Log loss after each tree (5-fold CV). Dashed line: chosen model (100 trees).</p><div class="chartbox"><canvas id="perfloss"></canvas></div></section>
+  <section class="card"><h2>Feature importance (XGBoost gain)</h2><p class="sub">Share of total gain per feature.</p><div class="chartbox"><canvas id="perfgain"></canvas></div></section>
+  <section class="card"><h2>Probability calibration</h2><p class="sub">Average predicted probability of potable vs the real share (test set).</p><div class="chartbox"><canvas id="perfcalib"></canvas></div></section>
+</main>
+
+<main class="wrap page" id="page-about">
+  <section class="card full">
+    <h2>About this model</h2>
+    <p class="sub">Results measured once on 656 samples held back from training.</p>
+    <div class="stats" id="stats"></div>
+    <h3>Intended use</h3><p class="note" id="intended"></p>
+    <h3>Limitations</h3><ul id="limitations"></ul>
+    <h3>Settings</h3><p class="note" id="settings"></p>
+    <p class="note">The original single-page version is still available as the <a class="link" href="/classic">classic view</a>.</p>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const EXAMPLE = { ph: 7.04, Hardness: 196.93, Solids: 20866.34, Chloramines: 7.12, Sulfate: 333.07,
+                  Conductivity: 424.94, Organic_carbon: 14.21, Trihalomethanes: 66.57, Turbidity: 3.97 };
+const MAX_BLANK = 3;
+let FEATURES = [];
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else node.setAttribute(k, v);
+  }
+  for (const c of children) node.append(c);
+  return node;
+}
+
+function fmt(x) {
+  return Math.abs(x) >= 1000 ? Math.round(x).toLocaleString() : (+x.toFixed(2)).toString();
+}
+
+function buildForm(features) {
+  const box = document.getElementById("fields");
+  box.replaceChildren();
+  for (const f of features) {
+    const [lo, hi] = f.training_range;
+    const label = el("label", { for: f.name }, f.label + " ");
+    if (f.unit) label.append(el("span", { class: "unit", text: "(" + f.unit + ")" }));
+    const input = el("input", { id: f.name, name: f.name, type: "number", step: "any", min: "0",
+                                inputmode: "decimal", placeholder: "blank = estimate" });
+    if (f.name === "ph") input.setAttribute("max", "14");
+    box.append(el("div", {}, label, input, el("div", { class: "hint", text: "Training range " + fmt(lo) + " – " + fmt(hi) })));
+  }
+}
+
+function fill(values) {
+  for (const f of FEATURES) document.getElementById(f.name).value = values[f.name] ?? "";
+  document.getElementById("errors").textContent = "";
+  for (const i of document.querySelectorAll("input")) i.classList.remove("bad");
+}
+
+function readForm() {
+  const values = {}, problems = [];
+  let blanks = 0;
+  for (const f of FEATURES) {
+    const input = document.getElementById(f.name);
+    input.classList.remove("bad");
+    const text = input.value.trim();
+    if (text === "") {
+      if (input.validity.badInput) { problems.push(f.label + ": not a number."); input.classList.add("bad"); continue; }
+      values[f.name] = null; blanks++; continue;
+    }
+    const n = Number(text);
+    if (!Number.isFinite(n)) { problems.push(f.label + ": not a number."); input.classList.add("bad"); }
+    else if (n < 0) { problems.push(f.label + ": cannot be negative."); input.classList.add("bad"); }
+    else if (f.name === "ph" && n > 14) { problems.push("pH must be between 0 and 14."); input.classList.add("bad"); }
+    values[f.name] = n;
+  }
+  if (blanks > MAX_BLANK) problems.push(blanks + " values are blank; at most " + MAX_BLANK + " can be left blank.");
+  return { values, problems };
+}
+
+function renderResult(r) {
+  const box = document.getElementById("result");
+  const titles = { "Potable": "✅ Likely potable", "Non-Potable": "❌ Likely NOT potable",
+                   "Uncertain": "⚠️ Uncertain — laboratory test required" };
+  const verdict = el("div", { class: "verdict " + r.decision },
+    el("div", { class: "title", text: titles[r.decision] }), el("p", { text: r.message }));
+
+  const pct = Math.round(r.probability_potable * 100);
+  const marker = el("div", { class: "marker" });
+  marker.style.left = Math.min(100, Math.max(0, r.raw_score * 100)) + "%";
+  const prob = el("div", { class: "prob" },
+    el("div", { class: "row" }, el("span", { text: "Model score " + r.raw_score.toFixed(2) + " (marker)" }), el("strong", { text: "Calibrated probability potable: " + pct + "%" })),
+    el("div", { class: "bar" }, marker),
+    el("div", { class: "scale" }, el("span", { text: "Not potable" }), el("span", { text: "Uncertain (0.40–0.60)" }), el("span", { text: "Potable" })));
+
+  const maxAbs = Math.max(...r.factors.map(f => Math.abs(f.contribution)), 0.01);
+  const factors = r.factors.map(f => {
+    const shown = f.value === null ? "blank" : fmt(f.value) + (f.unit ? " " + f.unit : "");
+    const fillBar = el("div", { class: "fill " + (f.contribution > 0 ? "up" : "down") });
+    fillBar.style.width = (Math.abs(f.contribution) / maxAbs * 50) + "%";
+    return el("div", { class: "factor" },
+      el("div", { class: "name" }, f.label, el("small", { text: shown + (f.estimated ? " · estimated" : "") })),
+      el("div", { class: "track" }, fillBar),
+      el("div", { class: "val", text: (f.contribution > 0 ? "+" : "") + f.contribution.toFixed(2) }));
+  });
+
+  const warnings = r.warnings.map(w => el("div", { class: "warn", text: w }));
+  const disclaimer = el("div", { class: "disclaimer",
+    text: "This is a screening estimate, not a safety certificate. The model was trained on a public dataset and does not test for bacteria, heavy metals or other contaminants. Always confirm with an accredited laboratory before drinking untreated water." });
+
+  box.replaceChildren(verdict, prob, el("h3", { text: "Why this result" }), ...factors,
+    el("div", { class: "legend" }, el("span", { text: "← towards not potable" }), el("span", { text: "towards potable →" })),
+    ...warnings, disclaimer);
+}
+
+const STATUS_TEXT = { within: "Within limit", above: "Above limit", below: "Below range", no_limit: "No limit set", missing: "Blank" };
+let refChart = null;
+
+function limitText(c) {
+  if (c.low !== null && c.high !== null) return fmt(c.low) + " – " + fmt(c.high);
+  if (c.high !== null) return "≤ " + fmt(c.high);
+  return "—";
+}
+
+function renderReference(checks) {
+  const box = document.getElementById("refbody");
+  const rows = checks.map(c => el("tr", {},
+    el("td", {}, c.label, el("div", { class: "basis", text: c.unit })),
+    el("td", { class: "num", text: c.value === null ? "blank" : fmt(c.value) }),
+    el("td", { class: "num", text: limitText(c) }),
+    el("td", {}, el("span", { class: "chip " + c.status, text: STATUS_TEXT[c.status] })),
+    el("td", {}, el("div", { class: "basis", text: (c.source ? c.source + ". " : "") + c.basis }))));
+  const table = el("table", {}, el("thead", {}, el("tr", {},
+      el("th", { text: "Measurement" }), el("th", { text: "Value" }), el("th", { text: "Limit" }),
+      el("th", { text: "Status" }), el("th", { text: "Source" }))), el("tbody", {}, ...rows));
+  const canvas = el("canvas", { id: "refchart", "aria-label": "Measured value as a percentage of each upper limit" });
+  const left = el("div", {}, el("h3", { text: "Measured value as % of the upper limit (100% = at the limit)" }), el("div", { class: "chartbox" }, canvas));
+  box.replaceChildren(el("div", { class: "layout" }, left, el("div", {}, table)));
+
+  const charted = checks.filter(c => c.high !== null && c.low === null && c.value !== null);
+  const pct = charted.map(c => Math.max(1, c.value / c.high * 100));
+  if (refChart) refChart.destroy();
+  if (typeof Chart === "undefined") {
+    left.append(el("div", { class: "basis", text: "Chart unavailable (Chart.js did not load). The table shows the same comparison." }));
+    return;
+  }
+  const limitLine = { id: "limitLine", afterDatasetsDraw(chart) {
+    const x = chart.scales.x.getPixelForValue(100), { top, bottom } = chart.chartArea, ctx = chart.ctx;
+    ctx.save(); ctx.strokeStyle = "#1b1d1f"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke(); ctx.restore(); } };
+  refChart = new Chart(canvas, {
+    type: "bar",
+    data: { labels: charted.map(c => c.label), datasets: [{ data: pct, borderRadius: 4,
+      backgroundColor: charted.map(c => c.status === "above" ? "#b3261e" : "#1d7a46") }] },
+    options: { indexAxis: "y", maintainAspectRatio: false, animation: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => {
+        const c = charted[ctx.dataIndex];
+        return fmt(c.value) + " " + c.unit + " vs limit " + fmt(c.high) + " (" + Math.round(c.value / c.high * 100) + "%)"; } } } },
+      scales: { x: { type: "logarithmic", min: 1, title: { display: true, text: "% of limit (log scale)" },
+                     ticks: { maxRotation: 0, autoSkip: false, callback: v => [1, 10, 100, 1000, 10000].includes(v) ? v + "%" : "" } },
+                y: { grid: { display: false } } } },
+    plugins: [limitLine] });
+}
+
+
+const COLORS = { "Potable": "#1d7a46", "Non-Potable": "#b3261e", "Uncertain": "#c27c00" };
+const MODEL_COLORS = { "Logistic Regression": "#8c6bb1", "Decision Tree": "#e0a030", "Random Forest": "#3a9e6e", "SVM (RBF)": "#d1495b", "XGBoost": "#2a78d6" };
+const charts = {};
+let HISTORY = [];
+let MODEL_INFO = null;
+let PERF = null;
+let lastBatch = null;
+
+function chart(id, config) {
+  if (typeof Chart === "undefined") return null;
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(document.getElementById(id), config);
+  return charts[id];
+}
+
+function toast(text) {
+  const t = document.getElementById("toast");
+  t.textContent = text; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function tile(value, label, cls = "") {
+  return el("div", { class: "tile " + cls }, el("div", { class: "v", text: value }), el("div", { class: "l", text: label }));
+}
+
+function pct(x, d = 1) { return (x * 100).toFixed(d) + "%"; }
+
+function showTab(name) {
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + name));
+  if (name === "history") loadHistory();
+  if (name === "performance") renderPerformance();
+  if (name === "overview") loadOverview();
+  try { history.replaceState(null, "", "#" + name); } catch (e) {}
+}
+
+async function submit(event) {
+  event.preventDefault();
+  const errors = document.getElementById("errors");
+  const { values, problems } = readForm();
+  if (problems.length) { errors.textContent = problems.join(" "); return; }
+  errors.textContent = "";
+  const button = document.getElementById("submit");
+  button.disabled = true; button.textContent = "Checking…";
+  try {
+    const body = { ...values, save: document.getElementById("savehist").checked, label: document.getElementById("samplelabel").value.trim() || null };
+    const res = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!data.ok) { errors.textContent = (data.errors || [data.error]).join(" "); return; }
+    renderResult(data);
+    renderReference(data.reference);
+    if (data.history_id) { toast("Saved to history (#" + data.history_id + ")"); refreshCount(); }
+  } catch (e) {
+    errors.textContent = "Could not reach the server. Is the app still running?";
+  } finally {
+    button.disabled = false; button.textContent = "Check sample";
+  }
+}
+
+async function refreshCount() {
+  try {
+    const data = await (await fetch("/api/history?limit=1")).json();
+    document.getElementById("histcount").textContent = data.summary.total;
+  } catch (e) {}
+}
+
+async function loadHistory() {
+  const data = await (await fetch("/api/history?limit=5000")).json();
+  HISTORY = data.items;
+  const s = data.summary;
+  document.getElementById("histcount").textContent = s.total;
+  document.getElementById("histtiles").replaceChildren(
+    tile(s.total, "Checks saved"),
+    tile(s.counts["Potable"], "Likely potable", "g"),
+    tile(s.counts["Non-Potable"], "Likely NOT potable", "r"),
+    tile(s.counts["Uncertain"], "Uncertain → lab", "a"),
+    tile(s.average_probability == null ? "—" : pct(s.average_probability, 0), "Average P(potable)"));
+  chart("histpie", { type: "doughnut",
+    data: { labels: ["Potable", "Non-Potable", "Uncertain"], datasets: [{ data: [s.counts["Potable"], s.counts["Non-Potable"], s.counts["Uncertain"]],
+      backgroundColor: [COLORS["Potable"], COLORS["Non-Potable"], COLORS["Uncertain"]] }] },
+    options: { maintainAspectRatio: false, animation: false, plugins: { legend: { position: "right" } } } });
+  const recent = HISTORY.slice(0, 200).reverse();
+  chart("histline", { type: "scatter",
+    data: { datasets: [
+      { type: "line", data: recent.map((_, i) => ({ x: i + 1, y: 60 })), borderWidth: 0, pointRadius: 0, fill: { target: { value: 40 } }, backgroundColor: "rgba(194,124,0,0.12)" },
+      { data: recent.map((h, i) => ({ x: i + 1, y: h.raw_score * 100, id: h.id, label: h.label, p: h.probability })), pointRadius: 4,
+        pointBackgroundColor: recent.map(h => COLORS[h.decision]) }] },
+    options: { maintainAspectRatio: false, animation: false, plugins: { legend: { display: false },
+        tooltip: { filter: c => c.datasetIndex === 1, callbacks: { label: c => "#" + c.raw.id + (c.raw.label ? " " + c.raw.label : "") + ": score " + (c.raw.y / 100).toFixed(2) + ", P(potable) " + Math.round(c.raw.p * 100) + "%" } } },
+      scales: { x: { title: { display: true, text: "Check number (oldest → newest)" }, ticks: { precision: 0 } },
+                y: { min: 0, max: 100, title: { display: true, text: "Model score × 100" } } } } });
+  renderHistoryTable();
+}
+
+function renderHistoryTable() {
+  const q = document.getElementById("histsearch").value.trim().toLowerCase();
+  const f = document.getElementById("histfilter").value;
+  const rows = HISTORY.filter(h => (!f || h.decision === f) &&
+    (!q || (h.label || "").toLowerCase().includes(q) || (h.top_factor || "").toLowerCase().includes(q) || String(h.id) === q));
+  const body = document.getElementById("histrows");
+  body.replaceChildren(...rows.slice(0, 1000).map(h => {
+    const load = el("button", { class: "small", type: "button", text: "Load" });
+    load.onclick = () => { fill(h.inputs); document.getElementById("samplelabel").value = h.label || ""; showTab("check"); toast("Loaded check #" + h.id + " into the form"); };
+    const del = el("button", { class: "small danger", type: "button", text: "Delete" });
+    del.onclick = async () => { await fetch("/api/history/" + h.id, { method: "DELETE" }); toast("Deleted #" + h.id); loadHistory(); };
+    return el("tr", {},
+      el("td", { class: "num", text: h.id }),
+      el("td", { class: "num", text: h.created_at.replace("T", " ") }),
+      el("td", { text: h.label || "—" }),
+      el("td", {}, el("span", { class: "chip src", text: h.source })),
+      el("td", {}, el("span", { class: "chip " + h.decision, text: h.decision })),
+      el("td", { class: "num", text: pct(h.probability, 0) }),
+      el("td", { class: "num", text: h.limits_broken }),
+      el("td", { text: h.top_factor || "" }),
+      el("td", {}, el("div", { class: "row-actions" }, load, del)));
+  }));
+  document.getElementById("histnote").textContent = HISTORY.length === 0 ? "No checks saved yet. Checks from the first tab are saved here automatically when \"Save to history\" is ticked." :
+    "Showing " + Math.min(rows.length, 1000) + " of " + rows.length + " matching checks. History is stored on this computer in data/history.db and survives restarts.";
+}
+
+function downloadText(name, text) {
+  const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/csv" })), download: name });
+  document.body.append(a); a.click(); a.remove();
+}
+
+function csvCell(v) {
+  const s = v === null || v === undefined ? "" : String(v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+async function runBatch() {
+  const errors = document.getElementById("batcherrors");
+  const file = document.getElementById("batchfile").files[0];
+  errors.textContent = "";
+  if (!file) { errors.textContent = "Choose a CSV file first."; return; }
+  const form = new FormData();
+  form.append("file", file);
+  form.append("save", document.getElementById("batchsave").checked ? "1" : "0");
+  const button = document.getElementById("batchgo");
+  button.disabled = true; button.textContent = "Checking…";
+  try {
+    const res = await fetch("/api/batch", { method: "POST", body: form });
+    const data = await res.json();
+    if (!data.ok) { errors.textContent = data.error; return; }
+    lastBatch = data;
+    renderBatch(data);
+    if (data.saved) { toast("Saved " + data.valid + " results to history"); refreshCount(); }
+  } catch (e) {
+    errors.textContent = "Could not reach the server, or the file is larger than 2 MB.";
+  } finally {
+    button.disabled = false; button.textContent = "Check file";
+  }
+}
+
+function renderBatch(d) {
+  const out = document.getElementById("batchout");
+  const tiles = el("div", { class: "tiles" }, tile(d.rows, "Rows in " + d.file), tile(d.counts["Potable"], "Likely potable", "g"),
+    tile(d.counts["Non-Potable"], "Likely NOT potable", "r"), tile(d.counts["Uncertain"], "Uncertain → lab", "a"), tile(d.rejected, "Rows rejected"));
+  const parts = [tiles];
+  if (d.scored) {
+    parts.push(el("div", { class: "card mt" }, el("h2", { text: "How the model did on your labelled file" }),
+      el("p", { class: "note", text: d.scored.rows_with_label + " rows had a Potability label. ROC-AUC " + d.scored.roc_auc.toFixed(3) +
+        ", accuracy " + pct(d.scored.accuracy) + " (threshold 0.5, uncertain zone not applied). Only meaningful if these rows were not used to train the model." })));
+  }
+  const pie = el("canvas", { id: "batchpie" });
+  const download = el("button", { type: "button", text: "Download results CSV" });
+  download.onclick = () => {
+    const head = ["row", ...FEATURES.map(f => f.name), "decision", "lean", "probability_potable", "raw_score", "reference_limits_broken", "top_factor", "actual", "errors"];
+    const lines = [head.join(",")].concat(d.results.map(r => [r.row, ...FEATURES.map(f => r.inputs[f.name]), r.decision || "", r.lean || "",
+      r.probability_potable ?? "", r.raw_score ?? "", r.limits_broken ?? "", r.top_factor || "", r.actual ?? "", (r.errors || []).join(" ")].map(csvCell).join(",")));
+    downloadText("batch_results.csv", lines.join("\n") + "\n");
+  };
+  const rows = d.results.slice(0, 500).map(r => el("tr", {},
+    el("td", { class: "num", text: r.row }),
+    el("td", {}, r.ok ? el("span", { class: "chip " + r.decision, text: r.decision }) : el("span", { class: "chip above", text: "Rejected" })),
+    el("td", { class: "num", text: r.ok ? pct(r.probability_potable, 0) : "" }),
+    el("td", { class: "num", text: r.ok ? r.limits_broken : "" }),
+    el("td", { text: r.ok ? r.top_factor : r.errors.join(" ") }),
+    el("td", { class: "num", text: r.actual === undefined ? "" : (r.actual ? "Potable" : "Non-Potable") })));
+  parts.push(el("div", { class: "two mt", style: "grid-template-columns: minmax(0,1fr) minmax(0,2fr)" },
+    el("section", { class: "card" }, el("h2", { text: "Decisions in this file" }), el("div", { class: "chartbox" }, pie)),
+    el("section", { class: "card" }, el("h2", { text: "Results" }), el("div", { class: "toolbar" }, download,
+        el("span", { class: "note", text: d.results.length > 500 ? "Table shows the first 500 rows; the CSV has all." : "" })),
+      el("div", { class: "tablewrap" }, el("table", {}, el("thead", {}, el("tr", {}, ...["Row", "Decision", "P(potable)", "Limits broken", "Strongest factor / problem", "Actual"].map(t => el("th", { text: t })))),
+        el("tbody", {}, ...rows))))));
+  out.replaceChildren(...parts);
+  chart("batchpie", { type: "doughnut", data: { labels: ["Potable", "Non-Potable", "Uncertain", "Rejected"],
+    datasets: [{ data: [d.counts["Potable"], d.counts["Non-Potable"], d.counts["Uncertain"], d.rejected],
+      backgroundColor: [COLORS["Potable"], COLORS["Non-Potable"], COLORS["Uncertain"], "#c9ccd1"] }] },
+    options: { maintainAspectRatio: false, animation: false, plugins: { legend: { position: "right" } } } });
+}
+
+function renderPerformance() {
+  if (!PERF || charts.perfgain) return;
+  const t = PERF.test ? PERF.test.test_metrics : null;
+  if (t) {
+    const ci = PERF.test.bootstrap_95ci;
+    document.getElementById("perftiles").replaceChildren(
+      tile(t.roc_auc.toFixed(3), "Test ROC-AUC (95% CI " + ci.roc_auc[0].toFixed(2) + "–" + ci.roc_auc[1].toFixed(2) + ")"),
+      tile(pct(t.accuracy), "Test accuracy (baseline " + pct(PERF.test.baseline.accuracy, 0) + ")"),
+      tile(pct(t.precision, 0), "Precision"), tile(pct(t.recall, 0), "Recall"),
+      tile(PERF.cv ? PERF.cv.roc_auc.mean.toFixed(3) : "—", "CV ROC-AUC (training)"));
+    const c = PERF.test.confusion_matrix;
+    document.getElementById("perfcm").replaceChildren(el("div", { class: "cm" },
+      el("div", { class: "h" }), el("div", { class: "h", text: "Predicted non-potable" }), el("div", { class: "h", text: "Predicted potable" }),
+      el("div", { class: "h", text: "Actually non-potable" }), el("div", { class: "ok" }, el("b", { text: c.tn }), "correct"), el("div", { class: "bad" }, el("b", { text: c.fp }), "unsafe called potable"),
+      el("div", { class: "h", text: "Actually potable" }), el("div", { class: "bad" }, el("b", { text: c.fn }), "potable missed"), el("div", { class: "ok" }, el("b", { text: c.tp }), "correct")));
+    const z = PERF.test.uncertain_zone;
+    chart("perfzone", { type: "bar", data: { labels: ["No uncertain zone", "Zone 0.40–0.60"],
+      datasets: [{ label: "Unsafe water called potable", data: [z.none.unsafe_called_potable, z["0.40-0.60"].unsafe_called_potable], backgroundColor: ["#b3261e", "#c27c00"] }] },
+      options: { maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: "Samples" } } } } });
+    document.getElementById("perfzonenote").textContent = "With the zone, the model answers " + pct(z["0.40-0.60"].answered, 0) + " of samples with " +
+      pct(z["0.40-0.60"].accuracy_on_answered) + " accuracy; the rest are referred to a laboratory.";
+    const cal = PERF.test.calibration;
+    chart("perfcalib", { type: "bar", data: { labels: ["Raw model", "Calibrated", "Actual share"],
+      datasets: [{ data: [cal.mean_raw * 100, cal.mean_calibrated * 100, cal.actual_share * 100], backgroundColor: ["#c9ccd1", "#2a78d6", "#1b1d1f"] }] },
+      options: { maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw.toFixed(1) + "%" } } },
+        scales: { y: { beginAtZero: true, max: 60, title: { display: true, text: "Average P(potable) %" } } } } });
+  }
+  if (PERF.comparison) {
+    const models = ["Logistic Regression", "Decision Tree", "Random Forest", "SVM (RBF)", "XGBoost"];
+    const sets = Object.values(PERF.comparison);
+    chart("perfcompare", { type: "bar", data: { labels: models,
+      datasets: sets.map((s, k) => ({ label: s.name, data: models.map(m => s.models[m] ? s.models[m].test_roc_auc : null),
+        backgroundColor: models.map(m => MODEL_COLORS[m] + (k === 0 ? "88" : "ff")), borderColor: models.map(m => MODEL_COLORS[m]), borderWidth: 1.5 })) },
+      options: { maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.dataset.label + ": " + c.raw.toFixed(3) } } },
+        scales: { y: { min: 0.4, max: 1, title: { display: true, text: "Test ROC-AUC" } } } } });
+    const head = el("tr", {}, el("th", { text: "Algorithm" }), ...sets.flatMap(s => [el("th", { text: s.name + " — ROC-AUC" }), el("th", { text: "Accuracy" }), el("th", { text: "F1" })]));
+    const body = models.map(m => el("tr", {}, el("td", { text: m }), ...sets.flatMap(s => s.models[m] ?
+      [el("td", { class: "num", text: s.models[m].test_roc_auc.toFixed(3) }), el("td", { class: "num", text: pct(s.models[m].test_accuracy) }), el("td", { class: "num", text: s.models[m].test_f1.toFixed(3) })] :
+      [el("td"), el("td"), el("td")])));
+    const base = el("tr", {}, el("td", { text: "Baseline (always majority class)" }), ...sets.flatMap(s => [el("td", { class: "num", text: "0.500" }), el("td", { class: "num", text: pct(s.baseline_accuracy) }), el("td")]));
+    document.getElementById("perfcomparetable").replaceChildren(el("div", { class: "tablewrap" }, el("table", {}, el("thead", {}, head), el("tbody", {}, ...body, base))));
+  } else {
+    document.getElementById("perfcomparetable").textContent = "Comparison results not found. Run notebooks 12 and 13 and copy results/comparison into the project.";
+  }
+  if (PERF.learning_curve) {
+    const lc = PERF.learning_curve;
+    chart("perflearn", { type: "line", data: { labels: lc.samples, datasets: [
+      { label: "Training folds", data: lc.train_auc, borderColor: "#eb6834", backgroundColor: "#eb6834" },
+      { label: "Validation folds", data: lc.cv_auc, borderColor: "#2a78d6", backgroundColor: "#2a78d6" }] },
+      options: { maintainAspectRatio: false, animation: false, plugins: { legend: { position: "bottom" } },
+        scales: { x: { title: { display: true, text: "Training samples used" } }, y: { min: 0.5, max: 1.02, title: { display: true, text: "ROC-AUC" } } } } });
+  }
+  if (PERF.loss_curves) {
+    const lc = PERF.loss_curves;
+    const chosen = PERF.model_settings ? PERF.model_settings.n_estimators : 100;
+    chart("perfloss", { type: "line", data: { labels: lc.trees, datasets: [
+      { label: "Training loss", data: lc.train_loss, borderColor: "#eb6834", pointRadius: 0, borderWidth: 2 },
+      { label: "Validation loss", data: lc.val_loss, borderColor: "#2a78d6", pointRadius: 0, borderWidth: 2 }] },
+      options: { maintainAspectRatio: false, animation: false, plugins: { legend: { position: "bottom" } },
+        scales: { x: { title: { display: true, text: "Number of trees" }, ticks: { maxTicksLimit: 7 } }, y: { title: { display: true, text: "Log loss" } } } },
+      plugins: [{ id: "chosen", afterDatasetsDraw(ch) { const x = ch.scales.x.getPixelForValue(chosen - 1), a = ch.chartArea, g = ch.ctx;
+        g.save(); g.strokeStyle = "#1b1d1f"; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x, a.top); g.lineTo(x, a.bottom); g.stroke(); g.restore(); } }] });
+  } else {
+    document.getElementById("perfloss").replaceWith(el("p", { class: "note", text: "Loss curves not found. Run notebook 06c to create results/training/loss_curves_by_round.csv." }));
+  }
+  if (PERF.gain_importance) {
+    const g = Object.entries(PERF.gain_importance).sort((a, b) => b[1] - a[1]);
+    chart("perfgain", { type: "bar", data: { labels: g.map(x => x[0]), datasets: [{ data: g.map(x => x[1] * 100), backgroundColor: "#2a78d6" }] },
+      options: { indexAxis: "y", maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw.toFixed(1) + "%" } } },
+        scales: { x: { beginAtZero: true, title: { display: true, text: "% of total gain" } } } } });
+  }
+}
+
+function renderAbout(info) {
+  document.getElementById("version").textContent = "version " + info.version;
+  const t = info.test_results, ci = info.test_95ci;
+  const stat = (v, l) => el("div", { class: "stat" }, el("div", { class: "v", text: v }), el("div", { class: "l", text: l }));
+  document.getElementById("stats").replaceChildren(
+    stat(t.roc_auc.toFixed(2), "ROC-AUC (0.5 = guessing) · 95% CI " + ci.roc_auc[0].toFixed(2) + "–" + ci.roc_auc[1].toFixed(2)),
+    stat((t.accuracy * 100).toFixed(1) + "%", "Accuracy · baseline " + (info.baseline_accuracy * 100).toFixed(0) + "% (always 'not potable')"),
+    stat((t.precision * 100).toFixed(0) + "%", "Precision: of samples called potable, share that were"),
+    stat((t.recall * 100).toFixed(0) + "%", "Recall: of potable samples, share found"));
+  document.getElementById("limitations").replaceChildren(...info.limitations.map(x => el("li", { text: x })));
+  document.getElementById("intended").textContent = info.intended_use;
+  document.getElementById("settings").textContent = "XGBoost " + Object.entries(info.model_settings).map(([k, v]) => k + " = " + v).join(", ") +
+    " · decision threshold " + info.decision_threshold + " · uncertain zone " + info.uncertain_zone.band.join("–");
+}
+
+async function loadOverview() {
+  let d;
+  try { d = await (await fetch("/api/overview")).json(); } catch (e) { return; }
+  const t = PERF && PERF.test ? PERF.test : null;
+  const tiles = [tile(d.rows.toLocaleString(), "Samples (" + d.train_rows.toLocaleString() + " train / " + d.test_rows + " test)"),
+    tile(pct(d.potable_share, 0), "Labelled potable")];
+  if (t) {
+    tiles.push(tile(t.test_metrics.roc_auc.toFixed(3), "Test ROC-AUC"));
+    tiles.push(tile(pct(t.test_metrics.accuracy), "Test accuracy (baseline " + pct(t.baseline.accuracy, 0) + ")"));
+    tiles.push(tile(t.uncertain_zone.none.unsafe_called_potable + " → " + t.uncertain_zone["0.40-0.60"].unsafe_called_potable, "Unsafe called potable, without → with lab zone", "g"));
+  }
+  document.getElementById("ovtiles").replaceChildren(...tiles);
+  chart("ovclass", { type: "doughnut", data: { labels: ["Non-potable", "Potable"],
+    datasets: [{ data: [d.class_counts["Non-Potable"], d.class_counts["Potable"]], backgroundColor: ["#b3261e", "#1d7a46"] }] },
+    options: { maintainAspectRatio: false, animation: false, plugins: { legend: { position: "right" } } } });
+  const kv = [["Measurements", d.features.length], ["Rows with a gap", d.rows_with_gap === undefined ? "—" : d.rows_with_gap.toLocaleString() + " (" + pct(d.rows_with_gap / d.rows) + ")"],
+              ["Duplicate rows", d.duplicates === undefined ? "—" : d.duplicates], ["Split", "Stratified 80/20, seed 42"]];
+  document.getElementById("ovdata").replaceChildren(...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: String(v) })]));
+  if (d.missing) {
+    const m = Object.entries(d.missing).sort((a, b) => b[1] - a[1]);
+    chart("ovmissing", { type: "bar", data: { labels: m.map(x => x[0]), datasets: [{ data: m.map(x => x[1]), backgroundColor: m.map(x => x[1] ? "#c27c00" : "#c9ccd1") }] },
+      options: { indexAxis: "y", maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, title: { display: true, text: "Missing values (of " + d.rows.toLocaleString() + " rows)" } } } } });
+  } else {
+    document.getElementById("ovmissing").replaceWith(el("p", { class: "note", text: "Copy data/water_potability.csv into the project to show this chart." }));
+  }
+  const h = d.history;
+  document.getElementById("histcount").textContent = h.total;
+  document.getElementById("ovhistsub").textContent = h.total ? h.total + (h.total === 1 ? " check" : " checks") + " saved: " + h.counts["Potable"] + " potable, " + h.counts["Non-Potable"] + " not potable, " + h.counts["Uncertain"] + " uncertain." : "No checks saved yet.";
+  document.getElementById("ovrecent").replaceChildren(...d.recent.map(r => el("li", {},
+    el("span", { text: "#" + r.id + " " + (r.label || "Unnamed sample") }),
+    el("span", {}, el("span", { class: "chip " + r.decision, text: r.decision }), " " + pct(r.probability, 0)))));
+}
+
+async function start() {
+  try {
+    const info = await (await fetch("/api/model-info")).json();
+    MODEL_INFO = info;
+    FEATURES = info.features;
+    buildForm(FEATURES);
+    renderAbout(info);
+  } catch (e) {
+    document.getElementById("errors").textContent = "Could not load the model information from the server.";
+  }
+  try { PERF = await (await fetch("/api/performance")).json(); } catch (e) {}
+  await loadOverview();
+  const hash = location.hash.replace("#", "");
+  if (["check", "history", "batch", "performance", "about"].includes(hash)) showTab(hash);
+}
+
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.go)));
+document.getElementById("form").addEventListener("submit", submit);
+document.getElementById("example").addEventListener("click", () => fill(EXAMPLE));
+document.getElementById("acidic").addEventListener("click", () => fill({ ...EXAMPLE, ph: 3.0 }));
+document.getElementById("clear").addEventListener("click", () => { fill({}); document.getElementById("samplelabel").value = ""; });
+document.getElementById("histsearch").addEventListener("input", renderHistoryTable);
+document.getElementById("histfilter").addEventListener("change", renderHistoryTable);
+document.getElementById("histexport").addEventListener("click", () => { location.href = "/api/history.csv"; });
+const clearBtn = document.getElementById("histclear");
+clearBtn.addEventListener("click", async () => {
+  if (!clearBtn.dataset.armed) { clearBtn.dataset.armed = "1"; clearBtn.textContent = "Click again to delete all"; setTimeout(() => { delete clearBtn.dataset.armed; clearBtn.textContent = "Clear history"; }, 4000); return; }
+  delete clearBtn.dataset.armed; clearBtn.textContent = "Clear history";
+  const r = await (await fetch("/api/history", { method: "DELETE" })).json();
+  toast("Deleted " + r.deleted + " checks"); loadHistory();
+});
+document.getElementById("batchgo").addEventListener("click", runBatch);
+start();
+</script>
+</body>
+</html>
